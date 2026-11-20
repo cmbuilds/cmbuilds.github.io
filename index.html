@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CMBUILDS Automation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="CMBUILDS sets up AI agents that collect documents, chase follow-ups, update your systems and report back, inside the tools you already use.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column of bands; hero pairs the pitch with a live-looking agent log; the intake form is the page's destination. */
+:root{
+  --bg:#F4F6F4; --surface:#FFFFFF; --sunk:#E9EEEB; --ink:#14201B; --muted:#56635D; --line:#D6DDD9;
+  --accent:#0D6B53; --accent-ink:#FFFFFF; --accent-soft:#D9EFE7;
+  --ok:#17784F; --warn:#A35A00; --flag:#B4361A;
+  --display:"Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1412; --surface:#151D1A; --sunk:#1B2521; --ink:#E4EBE8; --muted:#9AA8A2; --line:#2A3632;
+  --accent:#43C49C; --accent-ink:#04221A; --accent-soft:#163A30;
+  --ok:#5ACB92; --warn:#E5A64B; --flag:#F07A5C; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0E1412; --surface:#151D1A; --sunk:#1B2521; --ink:#E4EBE8; --muted:#9AA8A2; --line:#2A3632;
+  --accent:#43C49C; --accent-ink:#04221A; --accent-soft:#163A30;
+  --ok:#5ACB92; --warn:#E5A64B; --flag:#F07A5C; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,5.4vw,3.6rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.6rem,3.4vw,2.2rem);letter-spacing:-.01em}
+h3{font-size:1.15rem}
+p{margin:0}
+.eyebrow{font:500 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:1.15rem;color:var(--muted);max-width:58ch}
+section{padding-block:72px}
+.band{background:var(--surface);border-block:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 1rem/1 var(--body);padding:14px 20px;border-radius:8px;border:1px solid transparent;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+header.top{padding-block:18px;border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font:700 1.1rem/1 var(--display);letter-spacing:.02em;color:var(--ink);text-decoration:none}
+.brand span{color:var(--accent)}
+header.top nav{display:flex;gap:20px;font-size:.95rem}
+header.top nav a{color:var(--muted);text-decoration:none}
+@media (max-width:640px){header.top nav a:not(.cta){display:none}}
+
+/* hero */
+.hero{padding-block:64px 72px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
+.hero .copy{display:flex;flex-direction:column;gap:20px;min-width:0}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero .fine{font-size:.9rem;color:var(--muted)}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+
+.log{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0;box-shadow:0 12px 32px -18px rgba(10,40,30,.35)}
+.log-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--sunk);font:500 .8rem/1.3 var(--mono);color:var(--muted)}
+.log ol{list-style:none;margin:0;padding:6px 0}
+.log li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:baseline;padding:10px 16px;font-size:.92rem;border-bottom:1px dashed var(--line)}
+.log li:last-child{border-bottom:0}
+.log time{font:400 .8rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.chip{font:500 .72rem/1 var(--mono);padding:5px 8px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.chip.ok{color:var(--ok)} .chip.warn{color:var(--warn)} .chip.flag{color:var(--flag)}
+.log-foot{padding:10px 16px;font:400 .75rem var(--mono);color:var(--muted);border-top:1px solid var(--line)}
+
+/* what we automate */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+@media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.grid{grid-template-columns:1fr}}
+.job{padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.job.lead{border-color:var(--accent);background:var(--accent-soft)}
+.job .tag{font:500 .7rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.job p{color:var(--muted);font-size:.95rem}
+
+/* how it works */
+.steps{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:s}
+@media (max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.steps{grid-template-columns:1fr}}
+.steps li{counter-increment:s;display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:2px solid var(--ink)}
+.steps li::before{content:"Step " counter(s);font:500 .75rem var(--mono);color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.steps .price{font:600 1.05rem var(--display)}
+.steps p{color:var(--muted);font-size:.95rem}
+
+/* trust */
+.trust{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:start}
+@media (max-width:860px){.trust{grid-template-columns:1fr}}
+.trust ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+.trust li{padding-left:28px;position:relative}
+.trust li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:8px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+
+/* form */
+.intake{display:grid;grid-template-columns:280px 1fr;gap:40px;align-items:start;margin-top:32px}
+@media (max-width:860px){.intake{grid-template-columns:1fr}}
+.intake aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);display:flex;flex-direction:column;gap:14px;color:var(--muted);font-size:.95rem}
+@media (max-width:860px){.intake aside{position:static}}
+.progress{display:flex;gap:6px}
+.progress span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.progress span.on{background:var(--accent)}
+form{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:24px;min-width:0}
+@media (max-width:540px){form{padding:20px}}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:16px;min-width:0}
+legend{font:600 1.15rem var(--display);padding:0;margin-bottom:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:540px){.row{grid-template-columns:1fr}}
+label,.q{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:.95rem;min-width:0}
+.hint{font-weight:400;color:var(--muted);font-size:.85rem}
+.req{color:var(--flag)}
+input[type=text],input[type=email],input[type=tel],input[type=url],select,textarea{font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%}
+textarea{min-height:96px;resize:vertical}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+@media (max-width:540px){.checks{grid-template-columns:1fr}}
+.checks label,.radios label,.ack{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400}
+.checks input,.radios input,.ack input{margin-top:.3em;accent-color:var(--accent);flex:none}
+.radios{display:flex;flex-wrap:wrap;gap:8px 20px}
+.ack{padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);font-size:.92rem}
+.formnav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line)}
+details{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+details>summary{cursor:pointer;padding:14px 16px;font:600 1rem var(--display);list-style:none;display:flex;justify-content:space-between;gap:12px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"+";font:500 1.2rem var(--mono);color:var(--accent)}
+details[open]>summary::after{content:"\2212"}
+details>.inner{padding:4px 16px 18px;display:flex;flex-direction:column;gap:16px}
+.wf{border-left:2px solid var(--accent);padding-left:14px;display:flex;flex-direction:column;gap:14px}
+.wf h4{margin:0;font:600 .8rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{padding:24px;border-radius:var(--r);background:var(--accent-soft);border:1px solid var(--accent);display:flex;flex-direction:column;gap:10px}
+.done pre{white-space:pre-wrap;font:400 .8rem/1.5 var(--mono);color:var(--muted);max-height:260px;overflow:auto;margin:0}
+.err{color:var(--flag);font-size:.9rem}
+
+/* faq + footer */
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;margin-top:28px}
+@media (max-width:700px){.faq{grid-template-columns:1fr}}
+.faq h3{font-size:1.05rem;margin-bottom:6px}
+.faq p{color:var(--muted);font-size:.95rem}
+footer{padding-block:32px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media (prefers-reduced-motion:no-preference){.log li{animation:in .5s ease both}.log li:nth-child(2){animation-delay:.08s}.log li:nth-child(3){animation-delay:.16s}.log li:nth-child(4){animation-delay:.24s}.log li:nth-child(5){animation-delay:.32s}}
+@keyframes in{from{transform:translateY(4px)}to{transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">CM<span>BUILDS</span></a>
+    <nav aria-label="Main">
+      <a href="#automate">What we automate</a>
+      <a href="#how">How it works</a>
+      <a href="#data">Your data</a>
+      <a class="cta" href="#quote">Request a quote</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="copy">
+        <span class="eyebrow">AI agent setup for small businesses</span>
+        <h1>Your busywork, run by AI agents.</h1>
+        <p class="lede">We set up AI agents that collect documents, chase follow-ups, update your systems and report back, inside the tools your team already uses. Fixed price. You own every account and every file.</p>
+        <div class="actions">
+          <a class="btn primary" href="#quote">Request a quote</a>
+          <a class="btn ghost" href="#how">See how it works</a>
+        </div>
+        <p class="fine">Most businesses already use AI for writing. Very few have it doing the actual work. That gap closes fast; the early movers keep the hours.</p>
+      </div>
+      <div class="log" role="img" aria-label="Example agent activity log for a new-hire paperwork packet">
+        <div class="log-head"><span>Agent log &middot; New-hire packet</span><span>Example</span></div>
+        <ol>
+          <li><time>9:02</time><span>Requested signed offer letter and W-4 from a new hire</span><span class="chip ok">Sent</span></li>
+          <li><time>9:14</time><span>Read the insurance certificate: expires in 12 days</span><span class="chip flag">Flagged</span></li>
+          <li><time>9:15</time><span>Renamed and filed to Drive / Hires / 2026</span><span class="chip ok">Filed</span></li>
+          <li><time>11:30</time><span>Second reminder for the signed contract</span><span class="chip warn">Waiting</span></li>
+          <li><time>4:45</time><span>Daily summary sent to the office manager</span><span class="chip ok">Done</span></li>
+        </ol>
+        <div class="log-foot">A person approves anything that goes to a customer.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="automate" class="band">
+    <div class="wrap">
+      <span class="eyebrow">What we automate</span>
+      <h2 style="margin-top:10px">The work that eats your week</h2>
+      <div class="grid">
+        <div class="job lead"><span class="tag">Most requested</span><h3>Document collection</h3><p>Request each document, check it's the right one, signed and not expired, remind whoever is late and file it with a clean name.</p></div>
+        <div class="job"><h3>Data entry between systems</h3><p>Read forms, emails and PDFs and put the details where they belong, so nobody retypes the same thing twice.</p></div>
+        <div class="job"><h3>Inbox triage</h3><p>Sort incoming email, draft replies for common requests and route the rest to the right person.</p></div>
+        <div class="job"><h3>Follow-ups and reminders</h3><p>Leads, unpaid invoices, renewals and appointments get nudged on time, every time.</p></div>
+        <div class="job"><h3>Onboarding</h3><p>New clients, hires or vendors get every step, form and welcome message without anyone tracking it by hand.</p></div>
+        <div class="job"><h3>Reports</h3><p>A short daily or weekly status pulled from your own tools, so you see what's stuck without asking.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <span class="eyebrow">How it works</span>
+      <h2 style="margin-top:10px">One fixed price at every step</h2>
+      <ol class="steps">
+        <li><h3>Tell us about it</h3><span class="price">Free</span><p>Fill in the form below. The more you share, the sharper the quote. We reply within one business day.</p></li>
+        <li><h3>Process audit</h3><span class="price">$500</span><p>Two short walkthroughs of how the work happens today, then a written map and a fixed quote. Credited in full if you go ahead within 30 days.</p></li>
+        <li><h3>Build</h3><span class="price">From $2,500</span><p>Built and tested in your own accounts with sample documents, then trained with your team. Live in about three weeks.</p></li>
+        <li><h3>Care plan</h3><span class="price">From $400/mo</span><p>We watch it, fix what breaks and make small changes. Month to month. Tool costs are billed to you directly, with no markup.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="data" class="band">
+    <div class="wrap trust">
+      <div>
+        <span class="eyebrow">Your data</span>
+        <h2 style="margin-top:10px">You own everything we build</h2>
+      </div>
+      <ul>
+        <li>Everything runs in accounts your business owns and pays for. We're added as a user and removed when you say so.</li>
+        <li>We build and test with sample or redacted documents, never your customers' real files.</li>
+        <li>We never ask for passwords, account numbers or ID numbers in a form or an email. Access is set up together, through each tool's own sharing settings.</li>
+        <li>A person on your team approves anything the agent sends to a customer.</li>
+        <li>A written agreement covers scope, data handling and handover before we touch anything.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="quote">
+    <div class="wrap">
+      <span class="eyebrow">Request a quote</span>
+      <h2 style="margin-top:10px">Tell us what's eating your week</h2>
+      <div class="intake">
+        <aside>
+          <div class="progress" aria-hidden="true"><span id="p1" class="on"></span><span id="p2"></span></div>
+          <p id="stepLabel"><strong>Part 1 of 2:</strong> the basics. About 3 minutes.</p>
+          <p>Part 2 is optional. It covers your tools, your process step by step and your documents. Clients who fill it in get a firm quote faster and often skip the first walkthrough.</p>
+          <p>Please leave out passwords, account numbers, ID numbers and your customers' personal details.</p>
+        </aside>
+
+        <form id="intake" novalidate>
+          <div class="hp" aria-hidden="true"><label for="hp">Leave this empty<input type="text" id="hp" name="hp" tabindex="-1" autocomplete="off"></label></div>
+
+          <!-- PART 1 -->
+          <div id="part1" style="display:flex;flex-direction:column;gap:24px">
+            <fieldset>
+              <legend>You and your business</legend>
+              <div class="row">
+                <label for="full_name">Your name <span class="req">*</span><input type="text" id="full_name" name="full_name" autocomplete="name" required></label>
+                <label for="role">Your role <span class="req">*</span><input type="text" id="role" name="role" placeholder="Owner, operations manager" required></label>
+              </div>
+              <div class="row">
+                <label for="email">Work email <span class="req">*</span><input type="email" id="email" name="email" autocomplete="email" required></label>
+                <label for="phone">Phone <span class="hint">optional</span><input type="tel" id="phone" name="phone" autocomplete="tel"></label>
+              </div>
+              <div class="row">
+                <label for="company">Business name <span class="req">*</span><input type="text" id="company" name="company" autocomplete="organization" required></label>
+                <label for="website">Website <span class="hint">optional</span><input type="text" id="website" name="website" placeholder="example.com"></label>
+              </div>
+              <div class="row">
+                <label for="industry">Industry <span class="req">*</span>
+                  <select id="industry" name="industry" required>
+                    <option value="">Choose one</option>
+                    <option>Staffing or recruiting</option><option>Property management</option><option>Construction or trades</option>
+                    <option>Insurance</option><option>Professional services</option><option>Hospitality or travel</option>
+                    <option>Retail or ecommerce</option><option>Logistics or transport</option><option>Healthcare-related</option><option>Other</option>
+                  </select></label>
+                <label for="team_size">Team size <span class="req">*</span>
+                  <select id="team_size" name="team_size" required>
+                    <option value="">Choose one</option><option>1 to 5</option><option>6 to 20</option><option>21 to 50</option><option>51 to 200</option><option>Over 200</option>
+                  </select></label>
+              </div>
+              <label for="location">Where you're based <span class="hint">City and state, or country</span><input type="text" id="location" name="location"></label>
+            </fieldset>
+
+            <fieldset>
+              <legend>What you want off your plate</legend>
+              <div class="q" role="group" aria-labelledby="areas_q">
+                <span id="areas_q">Which kinds of work? <span class="hint">Pick any</span></span>
+                <div class="checks">
+                  <label><input type="checkbox" name="areas" value="Collecting documents">Collecting documents from customers, staff or vendors</label>
+                  <label><input type="checkbox" name="areas" value="Data entry">Data entry between systems</label>
+                  <label><input type="checkbox" name="areas" value="Inbox triage">Email and inbox triage</label>
+                  <label><input type="checkbox" name="areas" value="Follow-ups">Follow-ups and reminders</label>
+                  <label><input type="checkbox" name="areas" value="Invoicing">Invoicing and payment reminders</label>
+                  <label><input type="checkbox" name="areas" value="Onboarding">Onboarding clients, hires or vendors</label>
+                  <label><input type="checkbox" name="areas" value="Scheduling">Scheduling</label>
+                  <label><input type="checkbox" name="areas" value="Reports">Reports and status updates</label>
+                  <label><input type="checkbox" name="areas" value="Customer questions">Answering customer questions</label>
+                  <label><input type="checkbox" name="areas" value="Other">Something else</label>
+                </div>
+              </div>
+              <label for="pain">What's the one process that takes the most time? <span class="req">*</span>
+                <span class="hint">Walk us through it in a few sentences: what starts it, who does what, where it gets stuck.</span>
+                <textarea id="pain" name="pain" required></textarea></label>
+              <div class="row">
+                <label for="hours_week">Team hours per week on it
+                  <select id="hours_week" name="hours_week"><option value="">Choose one</option><option>Under 5</option><option>5 to 10</option><option>10 to 20</option><option>20 to 40</option><option>Over 40</option><option>Not sure</option></select></label>
+                <label for="timeline">When do you want it fixed?
+                  <select id="timeline" name="timeline"><option value="">Choose one</option><option>As soon as possible</option><option>This month</option><option>This quarter</option><option>Just exploring</option></select></label>
+              </div>
+              <div class="row">
+                <label for="budget">Budget for a one-time setup
+                  <select id="budget" name="budget"><option value="">Choose one</option><option>Under $1,500</option><option>$1,500 to $3,000</option><option>$3,000 to $6,000</option><option>Over $6,000</option><option>Not sure yet</option></select></label>
+                <label for="referral">How did you hear about us?<input type="text" id="referral" name="referral" placeholder="Who referred you, or where you saw us"></label>
+              </div>
+              <label class="ack" for="ack"><input type="checkbox" id="ack" name="ack" value="yes" required><span>I haven't included passwords, account or card numbers, ID numbers or customers' personal details. <span class="req">*</span></span></label>
+            </fieldset>
+
+            <p class="err" id="err1" hidden>Fill in the fields marked with a star, then try again.</p>
+            <div class="formnav">
+              <button type="button" class="btn ghost" id="toPart2">Add details for a sharper quote</button>
+              <button type="submit" class="btn primary" data-part="1">Send my request</button>
+            </div>
+          </div>
+
+          <!-- PART 2 -->
+          <div id="part2" hidden style="flex-direction:column;gap:16px">
+            <p class="hint" style="font-size:.95rem">Answer what you can and skip the rest. We'll cover gaps on the call.</p>
+
+            <details open>
+              <summary>People and decisions</summary>
+              <div class="inner">
+                <div class="row">
+                  <label for="contact_person">Who'll work with us day to day?<input type="text" id="contact_person" name="contact_person" placeholder="Name and role"></label>
+                  <label for="decision_maker">Who approves spending?<input type="text" id="decision_maker" name="decision_maker" placeholder="Name and role"></label>
+                </div>
+                <label for="people_involved">Who does this work today, and how many people touch it?<textarea id="people_involved" name="people_involved"></textarea></label>
+                <label for="approvals">What must a person check or approve before it goes out?<span class="hint">For example, anything sent to a customer, a payment, a final decision.</span><textarea id="approvals" name="approvals"></textarea></label>
+              </div>
+            </details>
+
+            <details>
+              <summary>Your tools</summary>
+              <div class="inner">
+                <div class="q" role="group" aria-labelledby="tools_q">
+                  <span id="tools_q">What do you use now? <span class="hint">Pick any</span></span>
+                  <div class="checks">
+                    <label><input type="checkbox" name="tools" value="Google Workspace">Google Workspace (Gmail, Drive, Sheets)</label>
+                    <label><input type="checkbox" name="tools" value="Microsoft 365">Microsoft 365 (Outlook, OneDrive, Excel)</label>
+                    <label><input type="checkbox" name="tools" value="Slack or Teams">Slack or Microsoft Teams</label>
+                    <label><input type="checkbox" name="tools" value="QuickBooks or Xero">QuickBooks or Xero</label>
+                    <label><input type="checkbox" name="tools" value="CRM">A CRM (HubSpot, Salesforce, Zoho)</label>
+                    <label><input type="checkbox" name="tools" value="Project tool">Asana, Monday, Trello or Airtable</label>
+                    <label><input type="checkbox" name="tools" value="File storage">Dropbox or Box</label>
+                    <label><input type="checkbox" name="tools" value="E-signature">DocuSign or Dropbox Sign</label>
+                    <label><input type="checkbox" name="tools" value="Form tool">Jotform, Typeform or Google Forms</label>
+                    <label><input type="checkbox" name="tools" value="Automation tool">Zapier, Make or n8n</label>
+                    <label><input type="checkbox" name="tools" value="AI assistant">ChatGPT, Claude or Copilot</label>
+                    <label><input type="checkbox" name="tools" value="Paper or spreadsheets">Mostly paper or spreadsheets</label>
+                  </div>
+                </div>
+                <label for="tools_other">Industry or custom software<span class="hint">Name it, and the plan you're on if you know.</span><textarea id="tools_other" name="tools_other"></textarea></label>
+                <div class="q" role="group" aria-labelledby="api_q">
+                  <span id="api_q">Does your main software connect to other apps? <span class="hint">An API, integrations page or Zapier listing</span></span>
+                  <div class="radios">
+                    <label><input type="radio" name="integrations" value="Yes">Yes</label>
+                    <label><input type="radio" name="integrations" value="No">No</label>
+                    <label><input type="radio" name="integrations" value="Not sure">Not sure</label>
+                  </div>
+                </div>
+                <div class="row">
+                  <label for="admin">Who manages these accounts?<input type="text" id="admin" name="admin" placeholder="Name and role"></label>
+                  <label for="tool_budget">Monthly budget for tools<select id="tool_budget" name="tool_budget"><option value="">Choose one</option><option>Under $50</option><option>$50 to $150</option><option>$150 to $500</option><option>Over $500</option><option>Not sure</option></select></label>
+                </div>
+                <label for="ai_today">How does your team use AI today, if at all?<textarea id="ai_today" name="ai_today"></textarea></label>
+              </div>
+            </details>
+
+            <details>
+              <summary>Your process, step by step</summary>
+              <div class="inner">
+                <p class="hint">One block per process. The more exact the steps and numbers, the better the agent will do.</p>
+                <div id="wfList"></div>
+                <button type="button" class="btn ghost" id="addWf">Add another process</button>
+              </div>
+            </details>
+
+            <details>
+              <summary>Documents and data</summary>
+              <div class="inner">
+                <label for="doc_types">Which documents or records are involved?<span class="hint">For example: application, ID copy, signed contract, insurance certificate, W-9, invoice. Names only, no files.</span><textarea id="doc_types" name="doc_types"></textarea></label>
+                <div class="q" role="group" aria-labelledby="fmt_q">
+                  <span id="fmt_q">How do they arrive?</span>
+                  <div class="checks">
+                    <label><input type="checkbox" name="doc_formats" value="PDF">PDFs</label>
+                    <label><input type="checkbox" name="doc_formats" value="Phone photos">Phone photos</label>
+                    <label><input type="checkbox" name="doc_formats" value="Paper or scans">Paper or scans</label>
+                    <label><input type="checkbox" name="doc_formats" value="Email attachments">Email attachments</label>
+                    <label><input type="checkbox" name="doc_formats" value="Portal or app">Through a portal or app</label>
+                    <label><input type="checkbox" name="doc_formats" value="Spreadsheets">Spreadsheets</label>
+                  </div>
+                </div>
+                <label for="doc_checks">What does someone check on each one today?<span class="hint">Signed, dated, the right version, matching names, not expired.</span><textarea id="doc_checks" name="doc_checks"></textarea></label>
+                <label for="data_location">Where does the information live now, and where should it end up?<textarea id="data_location" name="data_location"></textarea></label>
+                <div class="q" role="group" aria-labelledby="exp_q">
+                  <span id="exp_q">Do any documents expire or need renewing?</span>
+                  <div class="radios">
+                    <label><input type="radio" name="doc_expiry" value="Yes">Yes</label>
+                    <label><input type="radio" name="doc_expiry" value="Some">Some</label>
+                    <label><input type="radio" name="doc_expiry" value="No">No</label>
+                  </div>
+                </div>
+                <label for="naming">Naming, filing or retention rules you follow<input type="text" id="naming" name="naming"></label>
+              </div>
+            </details>
+
+            <details>
+              <summary>Privacy and rules</summary>
+              <div class="inner">
+                <div class="q" role="group" aria-labelledby="sens_q">
+                  <span id="sens_q">Does the process involve any of these? <span class="hint">Just tick the box. Don't include the details themselves.</span></span>
+                  <div class="checks">
+                    <label><input type="checkbox" name="sensitive" value="SSN or tax ID">Social Security or tax ID numbers</label>
+                    <label><input type="checkbox" name="sensitive" value="Bank or card details">Bank or card details</label>
+                    <label><input type="checkbox" name="sensitive" value="Government IDs">Driver's licenses or passports</label>
+                    <label><input type="checkbox" name="sensitive" value="Health information">Health information</label>
+                    <label><input type="checkbox" name="sensitive" value="Minors">Information about minors</label>
+                    <label><input type="checkbox" name="sensitive" value="People outside the US">People outside the US</label>
+                    <label><input type="checkbox" name="sensitive" value="None">None of these</label>
+                  </div>
+                </div>
+                <div class="q" role="group" aria-labelledby="rules_q">
+                  <span id="rules_q">Rules you have to follow</span>
+                  <div class="checks">
+                    <label><input type="checkbox" name="rules" value="HIPAA">HIPAA</label>
+                    <label><input type="checkbox" name="rules" value="Financial privacy">Financial privacy rules</label>
+                    <label><input type="checkbox" name="rules" value="Visa or immigration paperwork">Visa or immigration paperwork</label>
+                    <label><input type="checkbox" name="rules" value="Client contract limits">Client contracts that limit where data can live</label>
+                    <label><input type="checkbox" name="rules" value="Licensing rules">Industry licensing rules</label>
+                    <label><input type="checkbox" name="rules" value="Not sure">Not sure</label>
+                  </div>
+                </div>
+                <label for="rules_notes">Anything else about where your data can and can't go<textarea id="rules_notes" name="rules_notes"></textarea></label>
+              </div>
+            </details>
+
+            <details>
+              <summary>What success looks like</summary>
+              <div class="inner">
+                <label for="success">What would make this a clear win 90 days from now?<textarea id="success" name="success"></textarea></label>
+                <div class="q" role="group" aria-labelledby="met_q">
+                  <span id="met_q">What should we measure?</span>
+                  <div class="checks">
+                    <label><input type="checkbox" name="metrics" value="Hours saved">Hours saved each week</label>
+                    <label><input type="checkbox" name="metrics" value="Turnaround time">Faster turnaround</label>
+                    <label><input type="checkbox" name="metrics" value="Fewer errors">Fewer errors or redo work</label>
+                    <label><input type="checkbox" name="metrics" value="Fewer late items">Fewer late or missing items</label>
+                    <label><input type="checkbox" name="metrics" value="Faster replies">Faster replies to customers</label>
+                    <label><input type="checkbox" name="metrics" value="Visibility">Seeing what's stuck</label>
+                  </div>
+                </div>
+                <div class="row">
+                  <label for="first_fix">If we fix one thing first, what is it?<input type="text" id="first_fix" name="first_fix"></label>
+                  <label for="deadline">Any hard deadline?<input type="text" id="deadline" name="deadline" placeholder="Season start, audit, renewal date"></label>
+                </div>
+                <label for="call_times">Best times for a 20-minute call<input type="text" id="call_times" name="call_times" placeholder="Weekday evenings, Saturday morning"></label>
+                <label for="anything_else">Anything else we should know?<textarea id="anything_else" name="anything_else"></textarea></label>
+              </div>
+            </details>
+
+            <p class="err" id="err2" hidden></p>
+            <div class="formnav">
+              <button type="button" class="btn ghost" id="back">Back to the basics</button>
+              <button type="submit" class="btn primary" data-part="2">Send my request</button>
+            </div>
+          </div>
+
+          <div id="done" class="done" hidden aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <span class="eyebrow">Questions</span>
+      <h2 style="margin-top:10px">Before you ask</h2>
+      <div class="faq">
+        <div><h3>Do we need to switch software?</h3><p>No. We build around the tools you already use. If a simpler off-the-shelf tool would do the job, the audit will say so.</p></div>
+        <div><h3>What does it cost to run?</h3><p>Usually $50 to $150 a month in tool and AI usage for one process, paid by you straight to each provider.</p></div>
+        <div><h3>What if it makes a mistake?</h3><p>Every build has a person approve anything that leaves your business, plus alerts when something fails. The care plan covers fixes.</p></div>
+        <div><h3>Who will we work with?</h3><p>The founder, directly. We take a small number of clients at a time so each build gets real attention.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>CMBUILDS LLC &middot; Jupiter, Florida</span><span>Replies within one business day</span></div>
+</footer>
+
+<script>
+(function(){
+  // Paste your Google Apps Script web app URL here once it's deployed. While empty, the form runs in preview mode and sends nothing.
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbxioI5CVPvJuX89nASaEWOn_kgUtO45W3YtHIaDUHHjOxgtXzdKtoBpRBF6A5K-M0-Ptg/exec";
+  var DRAFT_KEY = "cmb-intake-draft";
+
+  var form = document.getElementById("intake");
+  var part1 = document.getElementById("part1"), part2 = document.getElementById("part2");
+  var done = document.getElementById("done");
+  var wfList = document.getElementById("wfList");
+  var wfCount = 0;
+
+  function addWorkflow(){
+    if (wfCount >= 3) return;
+    wfCount++;
+    var n = wfCount, p = "wf" + n + "_";
+    var div = document.createElement("div");
+    div.className = "wf";
+    div.innerHTML =
+      '<h4>Process ' + n + '</h4>' +
+      '<label for="'+p+'name">What do you call it?<input type="text" id="'+p+'name" name="'+p+'name" placeholder="New hire paperwork, tenant renewals"></label>' +
+      '<label for="'+p+'trigger">What starts it?<input type="text" id="'+p+'trigger" name="'+p+'trigger" placeholder="A new customer signs, a form comes in, a date arrives"></label>' +
+      '<label for="'+p+'steps">The steps, in order<span class="hint">Who does each step and in which tool. One line per step.</span><textarea id="'+p+'steps" name="'+p+'steps"></textarea></label>' +
+      '<div class="row"><label for="'+p+'volume">How often?<input type="text" id="'+p+'volume" name="'+p+'volume" placeholder="About 40 a month"></label>' +
+      '<label for="'+p+'time">Time per item<input type="text" id="'+p+'time" name="'+p+'time" placeholder="About 30 minutes"></label></div>' +
+      '<label for="'+p+'breaks">Where does it go wrong or wait?<textarea id="'+p+'breaks" name="'+p+'breaks"></textarea></label>' +
+      '<label for="'+p+'done">What does finished look like?<input type="text" id="'+p+'done" name="'+p+'done"></label>' +
+      '<label for="'+p+'exceptions">Cases that always need a person<input type="text" id="'+p+'exceptions" name="'+p+'exceptions"></label>';
+    wfList.appendChild(div);
+    if (wfCount >= 3) document.getElementById("addWf").hidden = true;
+  }
+  addWorkflow();
+  document.getElementById("addWf").addEventListener("click", addWorkflow);
+
+  function show(part){
+    part1.style.display = part === 1 ? "flex" : "none";
+    part2.hidden = part !== 2; part2.style.display = part === 2 ? "flex" : "none";
+    document.getElementById("p2").classList.toggle("on", part === 2);
+    document.getElementById("stepLabel").innerHTML = part === 1
+      ? "<strong>Part 1 of 2:</strong> the basics. About 3 minutes."
+      : "<strong>Part 2 of 2:</strong> the details. Optional, about 15 minutes.";
+    document.getElementById("quote").scrollIntoView({behavior: "smooth"});
+  }
+
+  function checkPart1(){
+    var ok = true, first = null;
+    part1.querySelectorAll("[required]").forEach(function(el){
+      var good = el.type === "checkbox" ? el.checked : el.value.trim() !== "" && el.checkValidity();
+      el.setAttribute("aria-invalid", good ? "false" : "true");
+      if (!good) { ok = false; if (!first) first = el; }
+    });
+    document.getElementById("err1").hidden = ok;
+    if (!ok) { show(1); first.focus(); }
+    return ok;
+  }
+
+  document.getElementById("toPart2").addEventListener("click", function(){ if (checkPart1()) show(2); });
+  document.getElementById("back").addEventListener("click", function(){ show(1); });
+
+  function collect(){
+    var data = {}, fd = new FormData(form);
+    fd.forEach(function(v, k){
+      v = String(v).trim(); if (!v) return;
+      data[k] = data[k] ? data[k] + "; " + v : v;
+    });
+    data.submitted_from = "website";
+    data.deep_dive = part2.hidden ? "no" : "yes";
+    return data;
+  }
+
+  // Keep an unsent draft in this browser only.
+  try {
+    var saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (saved) Object.keys(saved).forEach(function(k){
+      if (/^wf[23]_/.test(k)) { while (wfCount < +k[2]) addWorkflow(); }
+      var els = form.querySelectorAll('[name="'+k+'"]');
+      els.forEach(function(el){
+        if (el.type === "checkbox" || el.type === "radio") el.checked = saved[k].split("; ").indexOf(el.value) > -1;
+        else el.value = saved[k];
+      });
+    });
+  } catch(e) {}
+  form.addEventListener("input", function(){ try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())); } catch(e) {} });
+
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (!checkPart1()) return;
+    var data = collect();
+    if (data.hp) return;
+    var btns = form.querySelectorAll("button[type=submit]");
+    btns.forEach(function(b){ b.disabled = true; b.textContent = "Sending"; });
+
+    function finish(html){
+      part1.style.display = "none"; part2.hidden = true; part2.style.display = "none";
+      done.hidden = false; done.innerHTML = html;
+      try { localStorage.removeItem(DRAFT_KEY); } catch(e) {}
+      done.scrollIntoView({behavior: "smooth", block: "center"});
+    }
+
+    if (!ENDPOINT) {
+      var pre = document.createElement("pre");
+      pre.textContent = JSON.stringify(data, null, 2);
+      finish("<h3>Preview: nothing was sent</h3><p>This copy of the form isn't connected yet. Here's what it would have sent (" + Object.keys(data).length + " fields):</p>");
+      done.appendChild(pre);
+      return;
+    }
+    fetch(ENDPOINT, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(data)})
+      .then(function(){
+        finish("<h3>Thanks, your request is in.</h3><p>We'll reply within one business day to book a 20-minute call.</p>");
+      })
+      .catch(function(){
+        btns.forEach(function(b){ b.disabled = false; b.textContent = "Send my request"; });
+        var e = document.getElementById(part2.hidden ? "err1" : "err2");
+        e.hidden = false; e.textContent = "That didn't go through. Check your connection and press Send again. Your answers are still here.";
+      });
+  });
+})();
+</script>
+</body>
+</html>
