@@ -79,7 +79,7 @@ footer{margin-top:30px;font-size:14px;color:var(--soft)}
 </header>
 
 <!-- NEWEST-SHORT:START (update.py rewrites this part by itself) -->
-<a class="short" href="https://www.youtube.com/shorts/K5_Bs0WFIS4" data-id="K5_Bs0WFIS4">
+<a class="short" data-count="short" href="https://www.youtube.com/shorts/K5_Bs0WFIS4" data-id="K5_Bs0WFIS4">
   <span class="cover"><img src="assets/newest-short.jpg?v=K5_Bs0WFIS4" width="432" height="768" alt=""><span class="play"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M0 0l16 9L0 18z" fill="#0b0e06"/></svg></span></span>
   <div>
     <p class="when">Newest Short, Dec 28</p>
@@ -88,13 +88,13 @@ footer{margin-top:30px;font-size:14px;color:var(--soft)}
   </div>
 </a>
 <!-- NEWEST-SHORT:END -->
-<a class="sub" href="https://www.youtube.com/@ModelWatch_AI?sub_confirmation=1">Subscribe on YouTube</a>
+<a class="sub" data-count="subscribe" href="https://www.youtube.com/@ModelWatch_AI?sub_confirmation=1">Subscribe on YouTube</a>
 
 <h2 class="head">Made by us</h2>
 <p class="note">These are our own. We earn money when you buy one.</p>
 
 <!-- OFFERS:START (top one first) -->
-<a class="offer" href="https://www.agensi.io/skills/hype-filter-filter-the-hype-find-what-s-actually-useful?utm_source=modelwatch&amp;utm_medium=bio">
+<a class="offer" data-count="hype_filter" href="https://www.agensi.io/skills/hype-filter-filter-the-hype-find-what-s-actually-useful?utm_source=modelwatch&amp;utm_medium=bio">
   <h3>Hype Filter: is that AI&nbsp;post&nbsp;legit? <b>$9</b></h3>
   <p>Saw a "make $200 a day with AI" thread? Paste it into your AI agent and find out before you waste a weekend on&nbsp;it.</p>
   <ul>
@@ -105,7 +105,7 @@ footer{margin-top:30px;font-size:14px;color:var(--soft)}
   <p class="fine">An add-on for Claude Code, Codex CLI and Grok. Sold on Agensi.</p>
   <span class="go">See Hype Filter on Agensi</span>
 </a>
-<a class="offer" href="https://cmbuilds.github.io/#quote">
+<a class="offer" data-count="agent_setup" href="https://cmbuilds.github.io/#quote">
   <h3>Hand your busywork to an AI&nbsp;agent <b>From $500</b></h3>
   <p>Still chasing people for documents or copying data between apps? We build an agent that does it for you, in the tools you already use.</p>
   <ul>
@@ -120,11 +120,39 @@ footer{margin-top:30px;font-size:14px;color:var(--soft)}
 
 <h2 class="head">Follow along</h2>
 <nav class="follow" aria-label="Social accounts">
-  <a href="https://www.tiktok.com/@modelwatch_ai">TikTok</a>
-  <a href="https://www.instagram.com/modelwatch_ai/">Instagram</a>
-  <a href="https://x.com/ModelWatch_AI">X</a>
+  <a data-count="tiktok" href="https://www.tiktok.com/@modelwatch_ai">TikTok</a>
+  <a data-count="instagram" href="https://www.instagram.com/modelwatch_ai/">Instagram</a>
+  <a data-count="x" href="https://x.com/ModelWatch_AI">X</a>
 </nav>
 <footer>Model Watch is run by CMBUILDS LLC.</footer>
 </main>
+<script>
+// Counts visits and link presses as daily totals. No cookies, and nothing about the visitor
+// is sent: only which link, and which app the visit came from. Links never wait for it.
+(function () {
+  try {
+    var ref = document.referrer, app = navigator.userAgent;
+    var from = /youtube|youtu\.be/i.test(ref) ? "youtube"
+      : /tiktok/i.test(ref) || /tiktok|musical_ly|bytedance/i.test(app) ? "tiktok"
+      : /instagram/i.test(ref) || /instagram/i.test(app) ? "instagram"
+      : /\/\/(t\.co|x\.com|(\w+\.)?twitter\.com|com\.twitter\.android)(\/|$)/i.test(ref) || /twitter/i.test(app) ? "x"
+      : ref ? "other" : "unknown";
+    var count = function (what) {
+      try {
+        fetch("https://eopozddbhjbbqrcghcwi.supabase.co/functions/v1/hit", {
+          method: "POST", body: what + "|" + from, keepalive: true, credentials: "omit", referrerPolicy: "no-referrer"
+        }).catch(function () {});
+      } catch (e) {}
+    };
+    count("visit");
+    var press = function (e) {
+      var a = e.target.closest("[data-count]");
+      if (a) count(a.getAttribute("data-count"));
+    };
+    document.addEventListener("click", press);
+    document.addEventListener("auxclick", function (e) { if (e.button === 1) press(e); });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
