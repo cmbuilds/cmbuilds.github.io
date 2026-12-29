@@ -15,9 +15,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Keep the free click counter awake (counts nothing)
-        continue-on-error: true
-        run: curl -sS -m 20 -X POST -d ping -o /dev/null -w "counter answered %{http_code}\n" https://eopozddbhjbbqrcghcwi.supabase.co/functions/v1/hit
       - run: python3 -m pip install --quiet --break-system-packages pillow
       - run: python3 modelwatch/update.py
       - name: Save and publish if it changed
