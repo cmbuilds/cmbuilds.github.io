@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>Model Watch</title>
+<meta name="claude:search" content="Links page for Model Watch, a daily AI news channel. It shows the newest 30-second Short, a Subscribe button, the tools that Model Watch makes and links to its social accounts. Near-black page with lime accents and a cream robot. Also called a link in bio page.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="One AI story a day, and whether it matters. Watch the newest 30-second Short.">
+<meta name="theme-color" content="#090b0e">
+<link rel="canonical" href="https://cmbuilds.github.io/modelwatch/">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta property="og:title" content="Model Watch">
+<meta property="og:description" content="What shipped in AI today, and whether it matters.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cmbuilds.github.io/modelwatch/">
+<meta property="og:image" content="https://cmbuilds.github.io/modelwatch/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/inter-900.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(assets/inter-500.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:800;font-display:swap;src:url(assets/inter-800.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:900;font-display:swap;src:url(assets/inter-900.woff2) format("woff2")}
+:root{--bg:#090b0e;--card:#13171b;--line:#2b3238;--ink:#fff;--soft:#b9c1c7;--lime:#c8f830}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color-scheme:dark;background:var(--bg) radial-gradient(#1a1f21 1.2px,transparent 1.4px) 0 0/22px 22px;color:var(--ink);font:500 16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:480px;margin:0 auto;padding:20px 18px 32px}
+h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+
+header{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:8px}
+h1{font-weight:900;font-size:clamp(46px,14.6vw,64px);line-height:.94;letter-spacing:-.035em}
+h1 span{display:block}
+h1 span+span{color:var(--lime)}
+header p{margin-top:12px;font-weight:800;line-height:1.35;color:#e1e6e8;text-wrap:balance}
+header img{display:block;width:112px;height:auto}
+
+.short{display:grid;grid-template-columns:124px minmax(0,1fr);margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;border-bottom:0;overflow:hidden}
+.cover{position:relative;display:block;min-height:220px;background:#1b2126}
+.cover img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.play{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:50%;background:var(--lime);display:flex;align-items:center;justify-content:center}
+.play svg{display:block;margin-left:3px}
+.short div{padding:16px;display:flex;flex-direction:column}
+.when{font-size:14px;color:var(--soft)}
+.short h2{margin-top:6px;font-weight:800;font-size:21px;line-height:1.18;letter-spacing:-.015em;overflow-wrap:break-word}
+.watch{margin-top:auto;padding-top:12px;font-weight:800;color:var(--lime)}
+.sub{display:block;padding:17px 12px;line-height:28px;background:var(--lime);color:#0b0e06;border-radius:0 0 18px 18px;font-weight:900;font-size:20px;letter-spacing:-.01em;text-align:center}
+.sub:hover{background:#d8ff52}
+
+.head{margin-top:34px;font-weight:900;font-size:24px;line-height:1.1;letter-spacing:-.02em}
+.note{margin-top:6px;font-size:15px;color:var(--soft)}
+.offer{display:block;margin-top:14px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.offer:hover,.follow a:hover{border-color:var(--lime)}
+.offer h3{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;font-weight:800;font-size:20px;line-height:1.2;letter-spacing:-.015em}
+.offer h3 b{white-space:nowrap;font-weight:900;color:var(--lime)}
+.offer p{margin-top:8px;color:#dfe4e7;text-wrap:pretty}
+.offer ul{margin:12px 0 0;padding:0;list-style:none}
+.offer li{position:relative;margin-top:7px;padding-left:24px;font-size:15px;line-height:1.4}
+.offer li:before{content:"";position:absolute;left:3px;top:4px;width:6px;height:11px;border:solid var(--lime);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.offer .fine{margin-top:12px;font-size:14px;color:var(--soft)}
+.go{display:block;padding:11px 8px;line-height:24px;text-align:center;margin-top:14px;border:2px solid var(--lime);border-radius:12px;font-weight:800}
+
+.follow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.follow a{display:block;padding:14px 4px;line-height:24px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:12px;font-weight:800}
+footer{margin-top:30px;font-size:14px;color:var(--soft)}
+@media(max-width:350px){main{padding-left:14px;padding-right:14px}header{grid-template-columns:minmax(0,1fr) 98px}header img{width:98px}.short{grid-template-columns:108px minmax(0,1fr)}.short div{padding:14px 12px}.short h2{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1><span>MODEL</span> <span>WATCH</span></h1>
+    <p>What shipped in AI today, and whether it matters.</p>
+  </div>
+  <img src="assets/robot.webp" width="360" height="615" alt="">
+</header>
+
+<!-- NEWEST-SHORT:START (update.py rewrites this part by itself) -->
+<a class="short" data-count="short" href="https://www.youtube.com/shorts/K5_Bs0WFIS4" data-id="K5_Bs0WFIS4">
+  <span class="cover"><img src="assets/newest-short.jpg?v=K5_Bs0WFIS4" width="432" height="768" alt=""><span class="play"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M0 0l16 9L0 18z" fill="#0b0e06"/></svg></span></span>
+  <div>
+    <p class="when">Newest Short, Dec 28</p>
+    <h2>Google just locked Gemini out of codebreaking</h2>
+    <p class="watch">Watch it now</p>
+  </div>
+</a>
+<!-- NEWEST-SHORT:END -->
+<a class="sub" data-count="subscribe" href="https://www.youtube.com/@ModelWatch_AI?sub_confirmation=1">Subscribe on YouTube</a>
+
+<h2 class="head">Made by us</h2>
+<p class="note">These are our own. We earn money when you buy one.</p>
+
+<!-- OFFERS:START (top one first) -->
+<a class="offer" data-count="hype_filter" href="https://www.agensi.io/skills/hype-filter-filter-the-hype-find-what-s-actually-useful?utm_source=modelwatch&amp;utm_medium=bio">
+  <h3>Hype Filter: is that AI&nbsp;post&nbsp;legit? <b>$9</b></h3>
+  <p>Saw a "make $200 a day with AI" thread? Paste it into your AI agent and find out before you waste a weekend on&nbsp;it.</p>
+  <ul>
+    <li>One call: hype, mixed or legit</li>
+    <li>Which claims have proof, and which are selling you something</li>
+    <li>Whether it's worth your time</li>
+  </ul>
+  <p class="fine">An add-on for Claude Code, Codex CLI and Grok. Sold on Agensi.</p>
+  <span class="go">See Hype Filter on Agensi</span>
+</a>
+<a class="offer" data-count="agent_setup" href="https://cmbuilds.github.io/#quote">
+  <h3>Hand your busywork to an AI&nbsp;agent <b>From $500</b></h3>
+  <p>Still chasing people for documents or copying data between apps? We build an agent that does it for you, in the tools you already use.</p>
+  <ul>
+    <li>Tell us the task, free</li>
+    <li>$500 audit, credited if you go ahead within 30 days</li>
+    <li>Your team approves anything sent to customers</li>
+  </ul>
+  <p class="fine">Builds from $2,500, live in about three weeks.</p>
+  <span class="go">Tell us your task</span>
+</a>
+<!-- OFFERS:END -->
+
+<h2 class="head">Follow along</h2>
+<nav class="follow" aria-label="Social accounts">
+  <a data-count="tiktok" href="https://www.tiktok.com/@modelwatch_ai">TikTok</a>
+  <a data-count="instagram" href="https://www.instagram.com/modelwatch_ai/">Instagram</a>
+  <a data-count="x" href="https://x.com/ModelWatch_AI">X</a>
+</nav>
+<footer>Model Watch is run by CMBUILDS LLC.</footer>
+</main>
+<script>
+// Counts visits and link presses. No cookies, and nothing about the visitor
+// is sent: only which link, and which app the visit came from. Links never wait for it.
+(function () {
+  try {
+    var ref = document.referrer, app = navigator.userAgent;
+    var from = /youtube|youtu\.be/i.test(ref) ? "youtube"
+      : /tiktok/i.test(ref) || /tiktok|musical_ly|bytedance/i.test(app) ? "tiktok"
+      : /instagram/i.test(ref) || /instagram/i.test(app) ? "instagram"
+      : /\/\/(t\.co|x\.com|(\w+\.)?twitter\.com|com\.twitter\.android)(\/|$)/i.test(ref) || /twitter/i.test(app) ? "x"
+      : ref ? "other" : "unknown";
+    var count = function (what) {
+      try {
+        // Goes to a private Google Form that takes only these two answers, each from a fixed list.
+        fetch("https://docs.google.com/forms/d/e/1FAIpQLSc9-rkHb5DV7mqt2IZpAi-jLvQ72wrabEZu-d295UNFR1Rwfg/formResponse", {
+          method: "POST", mode: "no-cors", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer",
+          body: new URLSearchParams({ "entry.649261788": what, "entry.873339321": from })
+        }).catch(function () {});
+      } catch (e) {}
+    };
+    count("visit");
+    var press = function (e) {
+      var a = e.target.closest("[data-count]");
+      if (a) count(a.getAttribute("data-count"));
+    };
+    document.addEventListener("click", press);
+    document.addEventListener("auxclick", function (e) { if (e.button === 1) press(e); });
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
