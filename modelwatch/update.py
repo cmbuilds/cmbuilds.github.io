@@ -4,7 +4,7 @@ Reads the channel's public feed. If the newest Short is already on the page, or
 anything goes wrong, the page is left exactly as it is.
 Test without the internet: python update.py --feed some.xml --cover some.jpg
 """
-import argparse, html, io, re, sys, urllib.request
+import argparse, html, io, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
@@ -19,6 +19,17 @@ BLOCK = re.compile(r"(<!-- NEWEST-SHORT:START[^\n]*-->\n).*?(<!-- NEWEST-SHORT:E
 def get(url):
     with urllib.request.urlopen(url, timeout=30) as r:
         return r.read()
+
+
+def get_feed():
+    """YouTube's feed drops out now and then, so this asks up to four times."""
+    for wait in (20, 40, 60, None):
+        try:
+            return get(FEED)
+        except OSError:
+            if wait is None:
+                raise
+            time.sleep(wait)
 
 
 def newest_short(xml):
@@ -63,9 +74,9 @@ def main():
     a = ap.parse_args()
     page = Path(a.page)
     try:
-        new = newest_short(Path(a.feed).read_bytes() if a.feed else get(FEED))
+        new = newest_short(Path(a.feed).read_bytes() if a.feed else get_feed())
     except (OSError, ET.ParseError) as err:
-        # YouTube's feed drops out now and then. The next run tries again.
+        # Still down after the retries. The next run tries again.
         return print("Feed not available, page left as it is:", err)
     if not new:
         return print("No Short in the feed. Page left as it is.")
