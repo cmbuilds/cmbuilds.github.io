@@ -45,8 +45,9 @@ def save_cover(raw, path):
 
 
 def cover_bytes(vid):
-    # The first is the tall Shorts cover. The second always exists, and is wide.
-    for name in ("oardefault", "hqdefault"):
+    # First choice is the opening frame, because it carries the hook. Then the frame
+    # YouTube picked by itself, then the wide cover that always exists.
+    for name in ("frame0", "oardefault", "hqdefault"):
         try:
             return get(f"https://i.ytimg.com/vi/{vid}/{name}.jpg")
         except OSError:
